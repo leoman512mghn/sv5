@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotPanel</title>
+<style>
+*,:after,:before{margin:0;padding:0;box-sizing:border-box}
+body{background:#07070e;color:#e8e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg span{position:absolute;border-radius:50%;filter:blur(100px);opacity:.1}
+.bg .o1{width:400px;height:400px;background:#6366f1;top:-150px;right:-80px}
+.bg .o2{width:350px;height:350px;background:#06b6d4;bottom:-120px;left:-80px}
+.nav{position:fixed;top:1.5rem;left:50%;transform:translateX(-50%);z-index:100;background:rgba(255,255,255,.04);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.06);border-radius:1rem;padding:.5rem 1.25rem;display:flex;align-items:center;gap:1.5rem;font-size:.85rem;box-shadow:0 4px 30px rgba(0,0,0,.3)}
+.nav-brand{font-weight:800;background:linear-gradient(135deg,#818cf8,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;font-size:1rem;letter-spacing:-.02em}
+.nav-links{display:flex;align-items:center;gap:.75rem}
+.nav-links a{color:#71718a;text-decoration:none;transition:all .2s;padding:.35rem .75rem;border-radius:.6rem;font-size:.82rem}
+.nav-links a:hover{color:#f1f1f7;background:rgba(255,255,255,.05)}
+.nav-links .logout{color:#ef4444!important}
+.page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:6rem 1rem 2rem}
+.card{max-width:440px;width:100%;background:rgba(255,255,255,.025);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.06);border-radius:2rem;padding:2.5rem;position:relative;box-shadow:0 8px 40px rgba(0,0,0,.25);animation:fadeIn .5s ease-out}
+.card::before{content:'';position:absolute;inset:-1px;border-radius:inherit;background:linear-gradient(135deg,rgba(99,102,241,.12),transparent 50%,rgba(6,182,212,.08));z-index:-1;pointer-events:none}
+.title{font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,#a5b4fc,#67e8f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:.3rem}
+.subtitle{color:#58587a;text-align:center;font-size:.82rem;margin-bottom:1.75rem}
+.tabs{display:flex;gap:.35rem;margin-bottom:1.5rem;background:rgba(255,255,255,.03);border-radius:.75rem;padding:.3rem;border:1px solid rgba(255,255,255,.04)}
+.tab{flex:1;text-align:center;padding:.5rem;border-radius:.55rem;cursor:pointer;font-size:.82rem;font-weight:500;color:#58587a;border:none;background:none;transition:all .25s}
+.tab.active{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;box-shadow:0 4px 15px rgba(99,102,241,.25)}
+.form{display:flex;flex-direction:column;gap:1rem}
+.field{display:flex;flex-direction:column;gap:.3rem}
+.field label{font-size:.75rem;color:#58587a;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.field input,.field textarea{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:.75rem;padding:.65rem 1rem;color:#f1f1f7;font-size:.88rem;outline:none;transition:all .25s;font-family:inherit}
+.field input:focus,.field textarea:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.field textarea{min-height:100px;resize:vertical;font-family:monospace;font-size:.82rem}
+.btn{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;padding:.7rem;border-radius:.75rem;border:none;cursor:pointer;font-size:.88rem;font-weight:600;transition:all .25s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(99,102,241,.3)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn2{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#a0a0b8;padding:.7rem;border-radius:.75rem;cursor:pointer;font-size:.88rem;font-weight:500;transition:all .2s;text-align:center}
+.btn2:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#f1f1f7}
+.msg{padding:.65rem 1rem;border-radius:.7rem;font-size:.8rem;text-align:center}
+.msg-error{background:rgba(239,68,68,.08);color:#f87171;border:1px solid rgba(239,68,68,.12)}
+.msg-success{background:rgba(16,185,129,.08);color:#34d399;border:1px solid rgba(16,185,129,.12)}
+.hidden{display:none!important}
+
+.dash{min-height:100vh;padding:6rem 1rem 2rem}
+.dash-top{max-width:1000px;margin:0 auto 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.dash-top h1{font-size:1.3rem;font-weight:700}
+.dash-top .right{display:flex;align-items:center;gap:.75rem;font-size:.85rem;color:#71718a}
+.bots-grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.bot-card{background:rgba(255,255,255,.025);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.06);border-radius:1.25rem;padding:1.25rem;transition:all .25s;animation:fadeIn .4s ease-out;cursor:pointer}
+.bot-card:hover{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.035)}
+.bot-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.bot-name{font-weight:700;font-size:.95rem}
+.status{padding:.2rem .55rem;border-radius:999px;font-size:.72rem;font-weight:500;display:flex;align-items:center;gap:.3rem}
+.status-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.s-on{background:rgba(16,185,129,.1);color:#34d399;border:1px solid rgba(16,185,129,.15)}
+.s-on .status-dot{background:#34d399;box-shadow:0 0 6px #34d399}
+.s-off{background:rgba(107,114,128,.1);color:#9ca3af;border:1px solid rgba(107,114,128,.15)}
+.s-off .status-dot{background:#9ca3af}
+.s-err{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.15)}
+.s-err .status-dot{background:#f87171;box-shadow:0 0 6px #f87171}
+.s-start{background:rgba(234,179,8,.1);color:#facc15;border:1px solid rgba(234,179,8,.15)}
+.s-start .status-dot{background:#facc15;animation:pulse 1s infinite}
+.bot-meta{font-size:.78rem;color:#58587a;display:flex;flex-direction:column;gap:.2rem;margin-bottom:.75rem}
+.bot-meta span{display:flex;align-items:center;gap:.3rem}
+.bot-acts{display:flex;gap:.35rem;flex-wrap:wrap}
+.bot-acts button,.bot-acts a{padding:.3rem .7rem;border-radius:.5rem;font-size:.72rem;font-weight:500;border:none;cursor:pointer;transition:all .2s;text-decoration:none}
+.act-start{background:rgba(16,185,129,.1);color:#34d399;border:1px solid rgba(16,185,129,.15)}
+.act-start:hover{background:rgba(16,185,129,.2)}
+.act-stop{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.12)}
+.act-stop:hover{background:rgba(239,68,68,.2)}
+.act-del{background:rgba(255,255,255,.03);color:#58587a;border:1px solid rgba(255,255,255,.05)}
+.act-del:hover{background:rgba(239,68,68,.1);color:#f87171;border-color:rgba(239,68,68,.12)}
+.act-code{background:rgba(99,102,241,.1);color:#a5b4fc;border:1px solid rgba(99,102,241,.12)}
+.act-code:hover{background:rgba(99,102,241,.18)}
+
+.empty{max-width:1000px;margin:2rem auto;text-align:center;padding:3rem;color:#58587a}
+.empty svg{width:48px;height:48px;opacity:.3;margin-bottom:1rem}
+.empty h3{color:#71718a;margin-bottom:.25rem}
+.empty p{font-size:.85rem}
+
+/* MODAL */
+.modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);animation:fadeIn .2s ease-out}
+.modal-inner{max-width:500px;width:100%;max-height:90vh;overflow-y:auto;background:rgba(18,18,30,.97);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.06);border-radius:1.5rem;padding:2rem;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.modal-inner h2{font-size:1.2rem;font-weight:700;margin-bottom:.3rem}
+.modal-inner h2 small{font-size:.75rem;font-weight:400;color:#58587a}
+.modal-inner p{font-size:.82rem;color:#58587a;margin-bottom:1.25rem}
+.modal-wide{max-width:600px}
+.upload-zone{border:1px dashed rgba(255,255,255,.1);border-radius:.75rem;padding:1rem;text-align:center;cursor:pointer;transition:all .2s;background:rgba(255,255,255,.015)}
+.upload-zone:hover{border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.03)}
+.upload-zone.has-file{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.03)}
+.upload-zone p{font-size:.78rem;color:#58587a;margin:0}
+.upload-zone .fname{color:#a0a0b8;font-weight:500}
+.logs-view{background:rgba(0,0,0,.3);border-radius:.6rem;padding:.5rem;max-height:200px;overflow-y:auto;font-family:monospace;font-size:.75rem;line-height:1.5}
+.logs-view .l-error{color:#f87171}
+.logs-view .l-warn{color:#facc15}
+.logs-view .l-info{color:#9ca3af}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media(max-width:500px){
+  .bots-grid{grid-template-columns:1fr}
+  .nav{gap:.5rem;padding:.4rem 1rem;top:.8rem;width:calc(100% - 1.6rem);font-size:.78rem}
+  .card{padding:1.75rem;border-radius:1.5rem}
+  .modal-inner{padding:1.5rem}
+}
+</style>
+</head>
+<body>
+<div class="bg"><span class="o1"></span><span class="o2"></span></div>
+
+<nav class="nav">
+  <a href="/" class="nav-brand">✦ BotPanel</a>
+  <div class="nav-links">
+    <a href="#" id="navLogout" class="logout hidden" onclick="logout()">Sign Out</a>
+  </div>
+</nav>
+
+<!-- AUTH -->
+<div id="authPage" class="page">
+  <div class="card">
+    <div class="title">BotPanel</div>
+    <div class="subtitle">Host your Discord bots 24/7</div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')" id="tabLogin">Sign In</button>
+      <button class="tab" onclick="switchTab('register')" id="tabRegister">Register</button>
+    </div>
+    <div id="msg" class="hidden"></div>
+    <form class="form" id="authForm" onsubmit="handleAuth(event)">
+      <div class="field hidden" id="nameField"><label>Name</label><input type="text" id="authName" placeholder="Your name" required></div>
+      <div class="field"><label>Email</label><input type="email" id="authEmail" placeholder="you@example.com" required></div>
+      <div class="field"><label>Password</label><input type="password" id="authPassword" placeholder="Min 6 chars" minlength="6" required></div>
+      <button type="submit" class="btn" id="authBtn">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashPage" class="dash hidden">
+  <div class="dash-top">
+    <h1>My Bots</h1>
+    <div class="right">
+      <span id="userName"></span>
+      <button class="btn" style="padding:.4rem 1rem;font-size:.82rem" onclick="showAddModal()">+ Add Bot</button>
+    </div>
+  </div>
+  <div class="bots-grid" id="botsGrid"></div>
+  <div class="empty hidden" id="emptyState">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+    <h3>No bots yet</h3>
+    <p>Add your first bot to start hosting</p>
+  </div>
+</div>
+
+<!-- ADD BOT MODAL -->
+<div id="addModal" class="modal hidden" onclick="if(event.target===this)hideAddModal()">
+  <div class="modal-inner">
+    <h2>Add Bot</h2>
+    <p>Enter bot details and upload your code</p>
+    <div id="addMsg" class="hidden"></div>
+    <form class="form" onsubmit="addBot(event)">
+      <div class="field"><label>Bot Name</label><input type="text" id="botName" placeholder="My Discord Bot" required></div>
+      <div class="field"><label>Bot Token</label><input type="password" id="botToken" placeholder="Discord bot token" required></div>
+      <div class="field">
+        <label>Bot Code (optional)</label>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('codeFile').click()">
+          <p id="uploadText">Click to upload <strong>.js</strong> or <strong>.zip</strong></p>
+          <p style="font-size:.7rem;margin-top:.3rem;color:#48486a">Max 10MB. Leave empty for default template</p>
+        </div>
+        <input type="file" id="codeFile" accept=".js,.zip" hidden onchange="handleUpload(event)">
+      </div>
+      <button type="submit" class="btn" id="addBtn">Add Bot</button>
+      <button type="button" class="btn2" onclick="hideAddModal()">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- BOT DETAIL MODAL -->
+<div id="detailModal" class="modal hidden" onclick="if(event.target===this)hideDetail()">
+  <div class="modal-inner modal-wide">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.3rem">
+      <h2 id="detailName">Bot Name <small id="detailStatus"></small></h2>
+      <button onclick="hideDetail()" style="background:none;border:none;color:#58587a;font-size:1.2rem;cursor:pointer">✕</button>
+    </div>
+    <p id="detailSub" style="margin-bottom:1rem">Bot details and logs</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;font-size:.8rem;color:#71718a;margin-bottom:1rem">
+      <span>Servers: <strong id="dGuilds" style="color:#f1f1f7">0</strong></span>
+      <span>Uptime: <strong id="dUptime" style="color:#f1f1f7">—</strong></span>
+      <span>Status: <strong id="dStatus" style="color:#f1f1f7">—</strong></span>
+      <span>Error: <strong id="dError" style="color:#f87171">—</strong></span>
+    </div>
+    <div style="display:flex;gap:.5rem;margin-bottom:1rem">
+      <button class="btn" style="padding:.4rem 1rem;font-size:.8rem;flex:1" id="detailStartBtn" onclick="detailStart()">▶ Start</button>
+      <button class="btn2" style="padding:.4rem 1rem;font-size:.8rem;flex:1" id="detailStopBtn" onclick="detailStop()">⏹ Stop</button>
+      <button class="btn2" style="padding:.4rem 1rem;font-size:.8rem;flex:1" onclick="detailUploadCode()">📁 Upload Code</button>
+      <button class="btn2" style="padding:.4rem 1rem;font-size:.8rem;flex:1" onclick="detailAnalyze()">🔍 Analyze</button>
+    </div>
+    <div id="analysisResults" class="hidden" style="margin-bottom:1rem">
+      <label style="font-size:.75rem;color:#58587a;font-weight:600;text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:.4rem">Analysis</label>
+      <div id="analysisContent" class="logs-view" style="max-height:250px"></div>
+    </div>
+    <label style="font-size:.75rem;color:#58587a;font-weight:600;text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:.4rem">Logs</label>
+    <div class="logs-view" id="detailLogs"></div>
+    <input type="file" id="detailCodeFile" accept=".js,.zip" hidden onchange="detailUploadFile(event)" style="display:none">
+  </div>
+</div>
+
+<script>
+let _tab='login', _token=null, _user=null, _bots=[], _poll=null, _detailId=null, _uploadFile=null;
+
+function switchTab(t){_tab=t;
+  document.getElementById('tabLogin').className='tab'+(t==='login'?' active':'');
+  document.getElementById('tabRegister').className='tab'+(t==='register'?' active':'');
+  document.getElementById('nameField').classList.toggle('hidden',t!=='register');
+  document.getElementById('authBtn').textContent=t==='login'?'Sign In':'Create Account';
+  document.getElementById('msg').classList.add('hidden');
+}
+function msg(m,t){const e=document.getElementById('msg');e.textContent=m;e.className='msg msg-'+t;e.classList.remove('hidden')}
+function addMsg(m,t){const e=document.getElementById('addMsg');e.textContent=m;e.className='msg msg-'+t;e.classList.remove('hidden')}
+
+async function handleAuth(e){
+  e.preventDefault();
+  const btn=document.getElementById('authBtn');btn.disabled=true;btn.textContent='...';
+  const b={action:_tab,email:document.getElementById('authEmail').value,password:document.getElementById('authPassword').value};
+  if(_tab==='register')b.name=document.getElementById('authName').value;
+  try{
+    const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+    const d=await r.json();
+    if(!r.ok)msg(d.error||'Error','error');
+    else{_token=d.token;_user=d.user;localStorage.setItem('bt',d.token);localStorage.setItem('bu',JSON.stringify(d.user));showDash()}
+  }catch{msg('Connection error','error')}
+  finally{btn.disabled=false;btn.textContent=_tab==='login'?'Sign In':'Create Account'}
+}
+
+function handleUpload(e){
+  const f=e.target.files[0];
+  if(!f)return;
+  _uploadFile=f;
+  document.getElementById('uploadText').innerHTML='📄 <span class="fname">'+f.name+'</span> ('+(f.size/1024).toFixed(1)+'KB)';
+  document.getElementById('uploadZone').classList.add('has-file');
+}
+
+async function addBot(e){
+  e.preventDefault();
+  const btn=document.getElementById('addBtn');btn.disabled=true;btn.textContent='Adding...';
+  const fd=new FormData();
+  fd.append('name',document.getElementById('botName').value);
+  fd.append('token',document.getElementById('botToken').value);
+  if(_uploadFile)fd.append('code',_uploadFile);
+  try{
+    const r=await fetch('/api/bots',{method:'POST',headers:{'Authorization':'Bearer '+_token},body:fd});
+    const d=await r.json();
+    if(!r.ok)addMsg(d.error||'Error','error');
+    else{hideAddModal();_uploadFile=null;await loadBots()}
+  }catch{addMsg('Connection error','error')}
+  finally{btn.disabled=false;btn.textContent='Add Bot'}
+}
+
+async function showDash(){
+  document.getElementById('authPage').classList.add('hidden');
+  document.getElementById('dashPage').classList.remove('hidden');
+  document.getElementById('navLogout').classList.remove('hidden');
+  document.getElementById('userName').textContent=_user.name||_user.email;
+  await loadBots();
+  if(_poll)clearInterval(_poll);
+  _poll=setInterval(poll,5000);
+}
+
+async function loadBots(){try{const r=await fetch('/api/bots',{headers:{'Authorization':'Bearer '+_token}});if(r.ok){_bots=await r.json();render()}}catch{}}
+async function poll(){try{const r=await fetch('/api/bots',{headers:{'Authorization':'Bearer '+_token}});if(r.ok){_bots=await r.json();render();if(_detailId)updateDetail()}}catch{}}
+
+function render(){
+  const g=document.getElementById('botsGrid'),e=document.getElementById('emptyState');
+  g.innerHTML='';
+  if(!_bots.length){e.classList.remove('hidden');g.classList.add('hidden');return}
+  e.classList.add('hidden');g.classList.remove('hidden');
+  _bots.forEach(b=>{
+    const s=b.stats||{},c='s-'+s.status;
+    const card=document.createElement('div');card.className='bot-card';
+    card.onclick=()=>showDetail(b.id);
+    card.innerHTML=`
+      <div class="bot-top"><span class="bot-name">${esc(b.name)}</span><span class="status ${c}"><span class="status-dot"></span>${s.status||'offline'}</span></div>
+      <div class="bot-meta">
+        <span>Token: ${esc(b.token||'—')}</span>
+        ${s.username?('<span>User: '+esc(s.username)+'</span>'):''}
+        ${s.guilds!=null?('<span>Servers: '+s.guilds+'</span>'):''}
+        ${s.startedAt?('<span>Uptime: '+uptime(s.startedAt)+'</span>'):''}
+        ${s.error?('<span style="color:#f87171">'+esc(s.error)+'</span>'):''}
+      </div>
+      <div class="bot-acts">
+        ${s.status==='online'?('<button class="act-stop" onclick="event.stopPropagation();doStop(\''+b.id+'\')">⏹ Stop</button>'):('<button class="act-start" onclick="event.stopPropagation();doStart(\''+b.id+'\')">▶ Start</button>')}
+        <button class="act-del" onclick="event.stopPropagation();doDel(\''+b.id+'\')">✕ Delete</button>
+        <button class="act-code" onclick="event.stopPropagation();showDetail(\''+b.id+'\')">📋 Details</button>
+      </div>
+    `;
+    g.appendChild(card);
+  });
+}
+
+async function doStart(id){try{await fetch('/api/bots/'+id+'/start',{method:'POST',headers:{'Authorization':'Bearer '+_token}});await loadBots()}catch{}}
+async function doStop(id){try{await fetch('/api/bots/'+id+'/stop',{method:'POST',headers:{'Authorization':'Bearer '+_token}});await loadBots()}catch{}}
+async function doDel(id){if(!confirm('Delete this bot and all its code?'))return;try{await fetch('/api/bots/'+id,{method:'DELETE',headers:{'Authorization':'Bearer '+_token}});await loadBots();if(_detailId===id)hideDetail()}catch{}}
+
+async function showDetail(id){
+  _detailId=id;
+  try{
+    const r=await fetch('/api/bots/'+id,{headers:{'Authorization':'Bearer '+_token}});
+    if(!r.ok)return;
+    const d=await r.json();
+    document.getElementById('detailName').textContent=d.name;
+    const s=d.stats||{};
+    document.getElementById('detailStatus').textContent='('+(s.status||'offline')+')';
+    document.getElementById('detailSub').textContent='Created '+new Date(d.createdAt).toLocaleDateString();
+    document.getElementById('dGuilds').textContent=s.guilds||0;
+    document.getElementById('dUptime').textContent=s.startedAt?uptime(s.startedAt):'—';
+    document.getElementById('dStatus').textContent=s.status||'offline';
+    document.getElementById('dError').textContent=s.error||'—';
+    document.getElementById('detailStartBtn').style.display=s.status==='online'?'none':'';
+    document.getElementById('detailStopBtn').style.display=s.status==='online'?'':'none';
+    const logs=document.getElementById('detailLogs');
+    logs.innerHTML='';
+    if(d.logs&&d.logs.length){
+      d.logs.slice(-30).forEach(l=>{
+        const p=document.createElement('div');
+        p.className='l-'+(l.level||'info');
+        p.textContent='['+new Date(l.time).toLocaleTimeString()+'] '+l.message;
+        logs.appendChild(p);
+      });
+      logs.scrollTop=logs.scrollHeight;
+    }else logs.innerHTML='<div style="color:#48486a">No logs yet</div>';
+    document.getElementById('detailModal').classList.remove('hidden');
+  }catch{}
+}
+
+function updateDetail(){if(_detailId)showDetail(_detailId)}
+
+function hideDetail(){document.getElementById('detailModal').classList.add('hidden');_detailId=null}
+
+async function detailStart(){if(_detailId){await doStart(_detailId);updateDetail()}}
+async function detailStop(){if(_detailId){await doStop(_detailId);updateDetail()}}
+
+async function detailAnalyze(){
+  if(!_detailId)return;
+  const btn=event.target;btn.disabled=true;btn.textContent='Analyzing...';
+  const el=document.getElementById('analysisResults'),ct=document.getElementById('analysisContent');
+  el.classList.remove('hidden');ct.innerHTML='<div style="color:#48486a">Analyzing...</div>';
+  try{
+    const r=await fetch('/api/bots/'+_detailId+'/analyze',{method:'POST',headers:{'Authorization':'Bearer '+_token}});
+    const d=await r.json();
+    ct.innerHTML='';
+    if(d.error){ct.innerHTML='<div style="color:#f87171">Error: '+esc(d.error)+'</div>';return}
+    if(d.issues&&d.issues.length) d.issues.forEach(i=>{const p=document.createElement('div');p.className='l-error';p.textContent='✗ '+i;ct.appendChild(p)})
+    if(d.warnings&&d.warnings.length) d.warnings.forEach(w=>{const p=document.createElement('div');p.className='l-warn';p.textContent='⚠ '+w;ct.appendChild(p)})
+    if(d.info&&d.info.length) d.info.forEach(i=>{const p=document.createElement('div');p.className='l-info';p.textContent='ℹ '+i;ct.appendChild(p)})
+    if(!d.issues&&!d.warnings&&!d.info) ct.innerHTML='<div style="color:#48486a">No analysis results</div>'
+    ct.scrollTop=ct.scrollHeight;
+  }catch{ct.innerHTML='<div style="color:#f87171">Analysis request failed</div>'}
+  finally{btn.disabled=false;btn.textContent='🔍 Analyze'}
+}
+
+function detailUploadCode(){document.getElementById('detailCodeFile').click()}
+async function detailUploadFile(e){
+  const f=e.target.files[0];
+  if(!f||!_detailId)return;
+  const fd=new FormData();
+  fd.append('code',f);
+  try{
+    await fetch('/api/bots/'+_detailId+'/code',{method:'POST',headers:{'Authorization':'Bearer '+_token},body:fd});
+    await loadBots();
+    updateDetail();
+  }catch{}
+}
+
+function showAddModal(){document.getElementById('addModal').classList.remove('hidden');document.getElementById('addMsg').classList.add('hidden');_uploadFile=null;document.getElementById('uploadText').innerHTML='Click to upload <strong>.js</strong> or <strong>.zip</strong>';document.getElementById('uploadZone').classList.remove('has-file')}
+function hideAddModal(){document.getElementById('addModal').classList.add('hidden')}
+
+function uptime(ts){const s=Math.floor((Date.now()-ts)/1000);const h=Math.floor(s/3600);const m=Math.floor((s%3600)/60);return h+'h '+m+'m'}
+function esc(s){if(!s)return '';const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function logout(){localStorage.removeItem('bt');localStorage.removeItem('bu');if(_poll)clearInterval(_poll);location.reload()}
+
+function init(){
+  const t=localStorage.getItem('bt'),u=localStorage.getItem('bu');
+  if(t&&u){_token=t;try{_user=JSON.parse(u);showDash()}catch{}}
+}
+init();
+</script>
+</body>
+</html>
